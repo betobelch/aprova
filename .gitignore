@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.data/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+packages/db/src/generated/
+next-env.d.ts
+docs/capturas/

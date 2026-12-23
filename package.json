@@ -1,0 +1,50 @@
+{
+  "name": "aprova",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "infra": "docker compose up -d --wait db redis s3 mail",
+    "db:generate": "npm run generate -w @aprova/db",
+    "db:migrate": "npm run migrate -w @aprova/db",
+    "db:seed": "tsx scripts/seed.ts",
+    "dev": "npm run dev -w @aprova/web",
+    "worker": "npm run start -w @aprova/worker",
+    "build": "npm run build -w @aprova/web",
+    "start": "npm run start -w @aprova/web",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e/fluxo.mjs",
+    "e2e:demo": "node scripts/e2e/demonstracao.mjs",
+    "infra:local": "node scripts/infra-local.mjs",
+    "superadmin": "tsx scripts/superadmin.ts",
+    "e2e:concorrencia": "tsx scripts/e2e/concorrencia.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.4.3",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "axe-core": "^4.14.1",
+    "dotenv": "^18.0.10",
+    "embedded-postgres": "^18.3.0-beta.17",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "pg": "^8.23.1",
+    "pglite-prisma-adapter": "^0.7.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@aprova/server": "*",
+    "@aprova/db": "*"
+  }
+}
