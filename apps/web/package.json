@@ -1,0 +1,29 @@
+{
+  "name": "@aprova/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3300",
+    "build": "next build",
+    "start": "next start -p 3300",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aprova/core": "^0.1.0",
+    "@aprova/db": "^0.1.0",
+    "@aprova/server": "^0.1.0",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "dotenv": "^18.0.10",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}
