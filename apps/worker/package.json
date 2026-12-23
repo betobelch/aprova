@@ -1,0 +1,21 @@
+{
+  "name": "@aprova/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aprova/db": "^0.1.0",
+    "@aprova/server": "^0.1.0",
+    "bullmq": "^6.9.1",
+    "dotenv": "^18.0.10",
+    "nodemailer": "^11.1.0",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2"
+  }
+}
