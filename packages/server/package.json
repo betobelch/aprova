@@ -1,0 +1,36 @@
+{
+  "name": "@aprova/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aprova/core": "^0.1.0",
+    "@aprova/db": "^0.1.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@node-rs/argon2": "^2.2.2",
+    "bullmq": "^6.9.1",
+    "ioredis": "^6.2.0",
+    "nodemailer": "^11.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "pdfkit": "^0.21.0",
+    "sharp": "^0.35.6",
+    "stripe": "^23.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7"
+  }
+}
