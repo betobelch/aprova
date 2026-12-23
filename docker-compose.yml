@@ -1,0 +1,72 @@
+# Tudo com um comando: docker compose up --build   (http://localhost:3300, e-mails em http://localhost:8125)
+# Só a infraestrutura, para desenvolver: npm run infra
+name: aprova
+
+x-app: &app
+  build: .
+  image: aprova
+  environment: &env
+    NODE_ENV: production
+    APP_URL: http://localhost:3300
+    APP_SECRET: ${APP_SECRET:?Defina APP_SECRET no .env (openssl rand -hex 32)}
+    DATABASE_URL: postgresql://aprova:aprova@db:5432/aprova
+    REDIS_URL: redis://redis:6379
+    S3_ENDPOINT: http://s3:8333
+    S3_PUBLIC_ENDPOINT: http://localhost:8433
+    S3_BUCKET: aprova
+    S3_ACCESS_KEY: aprova
+    S3_SECRET_KEY: aprova-dev-secret
+    SMTP_URL: smtp://mail:1025
+    MAIL_FROM: ${MAIL_FROM:-Aprova <nao-responda@aprova.local>}
+    DIGEST_WINDOW_SECONDS: ${DIGEST_WINDOW_SECONDS:-600}
+    PROXY_HOPS: "1"
+    STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    STRIPE_PRICE_SOLO: ${STRIPE_PRICE_SOLO:-}
+    STRIPE_PRICE_STUDIO: ${STRIPE_PRICE_STUDIO:-}
+    STRIPE_PRICE_AGENCY: ${STRIPE_PRICE_AGENCY:-}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: aprova, POSTGRES_PASSWORD: aprova, POSTGRES_DB: aprova }
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U aprova"], interval: 3s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 20 }
+  s3:
+    image: chrislusf/seaweedfs:4.59
+    command: ["server", "-dir=/data", "-ip.bind=0.0.0.0", "-filer", "-s3", "-s3.config=/etc/seaweedfs/s3.json"]
+    ports: ["127.0.0.1:8433:8333"]
+    volumes: ["s3:/data", "./docker/s3.json:/etc/seaweedfs/s3.json:ro"]
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:1125:1025", "127.0.0.1:8125:8025"]
+
+  migrate:
+    <<: *app
+    command: ["npm", "run", "db:migrate"]
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy }, s3: { condition: service_started } }
+  web:
+    <<: *app
+    command: ["npx", "next", "start", "-p", "3000"]
+    working_dir: /app/apps/web
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+  proxy:
+    image: caddy:2-alpine
+    ports: ["3300:3300"]
+    volumes: ["./docker/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on: [web]
+
+volumes: { db: {}, redis: {}, s3: {} }

@@ -1,0 +1,8 @@
+node_modules
+**/node_modules
+**/.next
+.data
+.env
+.git
+docs/capturas
+packages/db/src/generated

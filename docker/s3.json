@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "aprova",
+      "credentials": [{ "accessKey": "aprova", "secretKey": "aprova-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}
