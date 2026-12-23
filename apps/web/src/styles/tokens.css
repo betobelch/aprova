@@ -1,0 +1,79 @@
+/*
+ * Tokens do Aprova: "mesa de luz e prova de gráfica".
+ * Nenhuma cor, fonte ou medida solta nos componentes. Os pares de texto e fundo são conferidos em tokens.test.ts.
+ */
+:root {
+  color-scheme: light;
+
+  /* Papel e tinta */
+  --papel: #fafaf8;
+  --folha: #ffffff;
+  --papel-2: #f1f0ec; /* hover, cabeçalhos */
+  --mesa: #d9d9d6; /* área de visualização: neutra, não contamina as cores do layout */
+  --mesa-linha: #b9b9b4;
+  --linha: #dcdbd5;
+  --borda-campo: #85847c;
+  --tinta: #1c1c1a;
+  --tinta-2: #55544e;
+  --tinta-sobre-mesa: #464540;
+  --sobre-tinta: #fafaf8;
+
+  /* Lápis vermelho de revisão: comentários abertos, ajustes e erros */
+  --revisao: #d3381c;
+  --revisao-texto: #b92f15;
+  --revisao-fundo: #fbeae5;
+  --sobre-revisao: #ffffff;
+  --resolvido: #55544e;
+
+  /* Verde: só no momento da aprovação */
+  --aprovado: #2f5d3a;
+  --aprovado-forte: #234a2d;
+  --aprovado-fundo: #e8efe8;
+  --sobre-aprovado: #ffffff;
+
+  /* Tintas de processo: só nas marcas de registro decorativas */
+  --ciano: #00aeef;
+  --magenta: #ec008c;
+  --amarelo: #fff200;
+
+  /* Tipografia */
+  --fonte: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --fonte-titulo: 'Instrument Serif', Georgia, serif;
+  --fonte-mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+  --t-1: 0.75rem;
+  --t-2: 0.8125rem;
+  --t-3: 0.875rem;
+  --t-4: 1rem;
+  --t-5: 1.1875rem;
+  --t-6: 1.5rem;
+  --t-7: 2.125rem;
+  --t-8: clamp(2.625rem, 1.6rem + 4.4vw, 4.75rem);
+
+  /* Espaço: passo de 4 px */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+  --e-7: 48px;
+  --e-8: 72px;
+  --e-9: 112px;
+
+  --raio: 2px;
+  --controle: 36px;
+  --controle-grande: 48px;
+  --painel: 368px;
+  --pagina: 1160px;
+
+  --rapido: 120ms;
+  --medio: 220ms;
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rapido: 0.01ms;
+    --medio: 0.01ms;
+  }
+}
