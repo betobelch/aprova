@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { can, PIECE_STATUS_LABELS, plural } from '@aprova/core';
 import { dashboard } from '@aprova/server';
+import { AoVivo } from '@/components/ao-vivo';
 import { db, requireContext } from '@/lib/auth';
 
 export const metadata = { title: 'Painel' };
@@ -14,6 +15,7 @@ export default async function Painel() {
   if (d.empty && escreve && (await db.project.count({ where: { studioId: ctx.studioId } })) === 0) redirect('/comecar');
   return (
     <>
+      <AoVivo />
       <div className="cabeca"><h1>Painel</h1>{escreve && <div className="acoes"><Link className="botao cheio" href="/projetos#novo">Novo projeto</Link></div>}</div>
       <div className="quadro">
         {d.columns.map((c) => (

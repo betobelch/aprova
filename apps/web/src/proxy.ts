@@ -22,7 +22,7 @@ export function proxy(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'", // a demonstração mostra cliente e estúdio lado a lado,
   ].join('; ');
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);

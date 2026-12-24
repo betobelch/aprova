@@ -17,7 +17,7 @@ export default async function LayoutEstudio({ children }: { children: React.Reac
         <Logo href="/painel" />
         <Navegacao rotulo="Principal" itens={[['/painel', 'Painel'], ['/projetos', 'Projetos'], ['/configuracoes', 'Configurações'], ...(user.isSuperAdmin ? [['/admin', 'Admin'] as [string, string]] : [])]} />
         <span className="suave so-largo">{studio.name}</span>
-        {studio.status === 'TRIALING' && acesso.writable && <Link className="mono so-largo" href="/configuracoes/plano">Teste até {shortDate(studio.trialEndsAt!)}</Link>}
+        {!studio.demoExpiresAt && studio.status === 'TRIALING' && acesso.writable && <Link className="mono so-largo" href="/configuracoes/plano">Teste até {shortDate(studio.trialEndsAt!)}</Link>}
         <form action={sair}><button className="botao nu">Sair</button></form>
       </header>
       <main id="conteudo" className="miolo">

@@ -1,6 +1,7 @@
 import { COMMENT_STATUS_LABELS, PIECE_STATUS_LABELS, PIECE_STATUSES } from '@aprova/core';
 import { Cantos, Logo, Registro } from '@/components/marca';
-import { AmostraDialogo } from './amostras';
+import { EsperaFormulario, EsperaPainel, EsperaPecas } from '@/components/esperas';
+import { AmostraDialogo, AmostraFalha } from './amostras';
 
 export const metadata = { title: 'Referência de componentes', robots: { index: false } };
 const CORES = [['Papel', 'papel'], ['Folha', 'folha'], ['Mesa de luz', 'mesa'], ['Linha', 'linha'], ['Tinta', 'tinta'], ['Tinta secundária', 'tinta-2'], ['Lápis de revisão', 'revisao'], ['Revisão, texto', 'revisao-texto'], ['Aprovação', 'aprovado']];
@@ -25,6 +26,8 @@ export default function Referencia() {
           <p style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>{PIECE_STATUSES.map((s) => <span key={s} className="situacao" data-s={s}>{PIECE_STATUS_LABELS[s]}</span>)}</p></section>
         <section className="secao"><h2>Marcas de corte e de registro</h2><div style={{ background: 'var(--mesa)', padding: 48, display: 'flex', gap: 64, alignItems: 'center', flexWrap: 'wrap' }}><div style={{ position: 'relative', width: 160, height: 200, background: 'var(--folha)' }}><Cantos /></div><Registro size={48} /></div></section>
         <section className="secao"><h2>Diálogo, vazio e envio</h2><div className="formulario estreito"><AmostraDialogo /><p className="vazio">Nenhuma peça ainda. Adicione a primeira abaixo.</p><div className="soltar"><strong>Arraste o arquivo ou clique para escolher</strong><span className="mono suave">PNG, JPG, WebP ou PDF, até 50 MB</span></div><progress value={0.6} aria-label="Exemplo de progresso" /></div></section>
+        <section className="secao"><h2>Carregamento</h2><div className="formulario" style={{ gap: 'var(--e-7)' }}><EsperaPainel /><EsperaPecas /><EsperaFormulario /></div></section>
+        <section className="secao"><h2>Erro de tela</h2><AmostraFalha /></section>
       </main>
     </>
   );

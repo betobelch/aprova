@@ -137,3 +137,10 @@
   .lado section { padding: var(--e-3); }
 }
 @media (max-width: 480px) { .alternar span { font-size: 0; } .alternar span::after { content: 'Lista'; font-size: var(--t-3); } }
+/* Celular: os botões da equipe descem para uma segunda linha, para o título e a lista continuarem à mão. */
+@media (max-width: 600px) {
+  .barra { flex-wrap: wrap; }
+  .barra h1 { flex: 1 1 60px; }
+  .espaco { display: none; }
+  .barra > :global(.botao):not(:global(.nu)) { order: 10; flex: 1; }
+}

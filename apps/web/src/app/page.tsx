@@ -26,7 +26,7 @@ export default function Inicio() {
         <section className={css.abre}>
           <h1 className="serifa">Seu cliente aponta. Você ajusta. Ele aprova.</h1>
           <div><p>Envie o layout por link e receba os comentários no ponto exato da imagem. A aprovação fica registrada, com comprovante em PDF.</p>
-            <p className={css.acoes}><Link className="botao cheio grande" href="/cadastro">Testar por {TRIAL_DAYS} dias</Link><Link className="botao grande" href="/demonstracao">Abrir a demonstração</Link></p></div>
+            <p className={css.acoes}><Link className="botao cheio grande" href="/cadastro">Testar por {TRIAL_DAYS} dias</Link><Link className="botao grande" href="/experimentar">Abrir a demonstração</Link></p></div>
         </section>
         <section className={css.mesa} aria-label="Exemplo de revisão">
           <div className={css.prova}><Cantos />
@@ -35,7 +35,7 @@ export default function Inicio() {
             <div className={css.notas}><ol>
               <li><span className="marcador">1</span><div><strong>Ana</strong><p>O botão pode dizer &ldquo;Encomendar pão&rdquo;? É como os clientes falam no balcão.</p></div></li>
               <li><span className="marcador">2</span><div><strong>Beto</strong><p>Essa foto ficou ótima. Só escurecer um pouco o fundo.</p></div></li></ol>
-              <p className={css.pe}><Link className="botao" href="/demonstracao">Pedir ajustes</Link><Link className="botao aprovar" href="/demonstracao">Aprovar esta versão</Link></p></div>
+              <p className={css.pe}><Link className="botao" href="/experimentar">Pedir ajustes</Link><Link className="botao aprovar" href="/experimentar">Aprovar esta versão</Link></p></div>
           </div>
         </section>
         <div className={css.corpo}>
@@ -47,7 +47,7 @@ export default function Inicio() {
             </ol></section>
           <section className={`${css.bloco} ${css.duas}`}>
             <div><h2 className="serifa">&ldquo;O que mudou da outra vez?&rdquo;</h2><p>Coloque duas versões uma sobre a outra e arraste para ver a diferença. Os comentários que ficaram abertos passam para a versão seguinte, com a conversa inteira.</p><p><Link href="/demonstracao/comparar">Comparar duas versões na demonstração</Link></p></div>
-            <figure><img src="/amostras/post-v1.webp" alt="Post fictício de lançamento de uma focaccia" width={1080} height={1350} loading="lazy" /></figure>
+            <figure><img src="/amostras/post-v3.webp" alt="Post fictício de lançamento de uma focaccia" width={1080} height={1350} loading="lazy" /></figure>
           </section>
           <section className={css.bloco} id="precos"><h2 className="serifa">Preços</h2><p style={{ marginTop: 'var(--e-3)', fontSize: 'var(--t-4)' }}>{TRIAL_DAYS} dias de teste com os limites do plano Estúdio, sem cartão.</p>
             <div className="rolar"><table className={css.precos}><thead><tr><td />{PLANOS.map((p) => <th key={p.id} scope="col">{p.name}<span>{money(p.priceCents)} por mês</span></th>)}</tr></thead>
