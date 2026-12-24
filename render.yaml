@@ -1,0 +1,45 @@
+# Modelo de deploy no Render. Ainda não foi executado: cria serviços pagos.
+# O armazenamento S3 (ex.: Cloudflare R2) e o SMTP são contratados à parte.
+# Antes de abrir ao público, confira em um link de cliente se o IP registrado é o seu e ajuste PROXY_HOPS.
+envVarGroups:
+  - name: aprova
+    envVars:
+      - { key: APP_SECRET, generateValue: true }
+      - { key: APP_URL, sync: false }
+      - { key: PROXY_HOPS, value: "1" }
+      - { key: S3_ENDPOINT, sync: false }
+      - { key: S3_PUBLIC_ENDPOINT, sync: false }
+      - { key: S3_REGION, value: auto }
+      - { key: S3_BUCKET, sync: false }
+      - { key: S3_ACCESS_KEY, sync: false }
+      - { key: S3_SECRET_KEY, sync: false }
+      - { key: SMTP_URL, sync: false }
+      - { key: MAIL_FROM, sync: false }
+
+databases:
+  - { name: aprova-db, plan: basic-256mb, postgresMajorVersion: "18" }
+
+services:
+  - type: keyvalue
+    name: aprova-redis
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+  - type: web
+    name: aprova-web
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/saude
+    preDeployCommand: npm run db:migrate
+    dockerCommand: npm start
+    envVars: &env
+      - { key: PORT, value: "3300" }
+      - { fromGroup: aprova }
+      - { key: DATABASE_URL, fromDatabase: { name: aprova-db, property: connectionString } }
+      - { key: REDIS_URL, fromService: { type: keyvalue, name: aprova-redis, property: connectionString } }
+  - type: worker
+    name: aprova-worker
+    runtime: docker
+    plan: starter
+    dockerCommand: npm run worker
+    envVars: *env
