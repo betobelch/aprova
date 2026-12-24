@@ -1,7 +1,9 @@
 import type { Review } from '@aprova/server';
 
 /** Dados fictícios e respostas locais da demonstração pública: nada sai do navegador. */
-const img = (n: string, width: number, height: number) => ({ index: 0, width, height, url: `/amostras/${n}.webp`, thumb: `/amostras/${n}-mini.webp` });
+// Preenchido só na versão estática (npm run exportar:demo), servida em uma subpasta.
+const BASE = process.env.NEXT_PUBLIC_BASE ?? '';
+const img = (n: string, width: number, height: number) => ({ index: 0, width, height, url: `${BASE}/amostras/${n}.webp`, thumb: `${BASE}/amostras/${n}-mini.webp` });
 const D = (s: string) => new Date(s);
 type C = Review['comments'][number];
 const c = (number: number, author: string, fromTeam: boolean, x: number, y: number, body: string, extra: Partial<C> = {}): C => ({

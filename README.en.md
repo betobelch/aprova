@@ -121,6 +121,8 @@ On Windows without virtualization, `npm run infra:local` replaces `npm run infra
 
 With no database at all, `npm run dev` already serves `/`, `/demonstracao` and `/referencia`. The full demo, at `/experimentar`, needs the infrastructure and the worker.
 
+The review screen is also [live, no sign-up](https://any.bittracos.workers.dev/demos/aprova/), with fictional data that stays in the browser. It is the files-only version built by `npm run exportar:demo`; accounts, dashboard and receipt are not part of it.
+
 ```bash
 npm test                  # no Docker: PostgreSQL embedded in the process
 npm run lint && npm run typecheck

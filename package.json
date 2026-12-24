@@ -26,7 +26,8 @@
     "superadmin": "tsx scripts/superadmin.ts",
     "e2e:concorrencia": "tsx scripts/concorrencia.ts",
     "e2e:tela": "playwright test revisao",
-    "gif": "tsx scripts/gif.ts"
+    "gif": "tsx scripts/gif.ts",
+    "exportar:demo": "node scripts/exportar-demo.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.4.3",

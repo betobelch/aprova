@@ -121,6 +121,8 @@ No Windows sem virtualização, `npm run infra:local` substitui `npm run infra`.
 
 Sem banco nenhum, `npm run dev` já abre `/`, `/demonstracao` e `/referencia`. A demonstração completa, em `/experimentar`, precisa da infraestrutura e da fila.
 
+A tela de revisão também está [no ar, sem cadastro](https://any.bittracos.workers.dev/demos/aprova/), com dados fictícios que ficam no navegador. É a versão só de arquivos gerada por `npm run exportar:demo`; contas, painel e comprovante não fazem parte dela.
+
 ```bash
 npm test                  # sem Docker: PostgreSQL embutido no processo
 npm run lint && npm run typecheck

@@ -9,3 +9,4 @@ coverage/
 packages/db/src/generated/
 next-env.d.ts
 docs/capturas/
+apps/.estatica/

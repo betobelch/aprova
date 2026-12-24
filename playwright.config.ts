@@ -15,5 +15,5 @@ export default defineConfig({
     // No Windows usa o Edge já instalado; na integração contínua, o Chromium do Playwright.
     ...(process.platform === 'win32' ? { channel: 'msedge' } : {}),
   },
-  webServer: { command: 'npm start', url: 'http://localhost:3300/api/saude', reuseExistingServer: true, timeout: 30_000 },
+  webServer: { command: 'npm start', url: 'http://localhost:3300/referencia', reuseExistingServer: true, timeout: 30_000 },
 });

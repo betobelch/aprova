@@ -29,6 +29,8 @@ test('marcadores acompanham o zoom e se ligam à lista', async ({ page }) => {
   await page.locator(marcador('c1')).click();
   await expect(page.locator('svg path').filter({ visible: true }).last()).toBeAttached();
   await page.waitForTimeout(400);
+  const aprovar = await caixa(page.getByRole('button', { name: 'Aprovar esta versão' }));
+  expect(aprovar.x + aprovar.width, 'botão de aprovar dentro do painel, com margem').toBeLessThanOrEqual(1280 - 12);
   await foto(page, 'revisao-selecionado');
   await auditar(page, 'revisão');
 });

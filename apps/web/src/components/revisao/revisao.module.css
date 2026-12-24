@@ -1,4 +1,4 @@
-.raiz { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--painel); grid-template-areas: 'barra barra' 'centro painel' 'centro decisao'; height: 100dvh; overflow: hidden; }
+.raiz { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--painel); grid-template-areas: 'barra barra' 'centro painel' 'centro decisao'; height: calc(100dvh - var(--faixa, 0px)); overflow: hidden; }
 .raiz[data-painel='false'] { grid-template-columns: minmax(0, 1fr) 0; }
 .raiz[data-painel='false'] .decisao { grid-column: 1 / -1; grid-row: 3; }
 .raiz[data-painel='false'] .centro { grid-row: 2; }
@@ -89,7 +89,7 @@
 
 .decisao { grid-area: decisao; padding: var(--e-4); border-top: 1px solid var(--tinta); border-left: 1px solid var(--linha); background: var(--papel); }
 .botoes { display: grid; grid-template-columns: auto 1fr; gap: var(--e-2); }
-.botoes button { padding: 0 var(--e-3); font-size: 0.9375rem; }
+.botoes > :global(.botao.grande) { padding: 0 var(--e-3); font-size: 0.9375rem; }
 .pedidos { display: grid; gap: 2px; padding-left: var(--e-3); border-left: 2px solid var(--revisao); overflow-wrap: anywhere; }
 .pedidos + .botoes { margin-top: var(--e-3); }
 .aprovada { display: grid; justify-items: start; gap: var(--e-2); padding: var(--e-3) var(--e-4); border: 1.5px solid var(--aprovado); color: var(--aprovado); background: var(--aprovado-fundo); animation: carimbar var(--medio) var(--curva); overflow-wrap: anywhere; }
@@ -97,7 +97,7 @@
 .ligacao { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: hidden; }
 .ligacao path { fill: none; stroke: var(--tinta); stroke-width: 1; }
 
-.comparar { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--mesa); }
+.comparar { height: calc(100dvh - var(--faixa, 0px)); display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--mesa); }
 .comparar .barra { grid-area: auto; padding-left: var(--e-4); flex-wrap: wrap; }
 .sobrepor { overflow: auto; padding: var(--e-6); }
 .pilha { position: relative; width: min(100%, 1100px); margin: 0 auto; background: #fff; }
@@ -130,7 +130,7 @@
   .alternar svg { display: none; }
   .balao { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; border-width: 1px 0 0; padding: var(--e-4); z-index: 20; animation: none; }
   .botoes { grid-template-columns: 1fr 1.3fr; }
-  .botoes button { padding: 0 var(--e-2); font-size: var(--t-3); }
+  .botoes > :global(.botao.grande) { padding: 0 var(--e-2); font-size: var(--t-3); }
   .zoom { left: var(--e-2); bottom: var(--e-2); }
   .ligacao { display: none; }
   .sobrepor { padding: var(--e-3); }
