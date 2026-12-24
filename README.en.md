@@ -14,7 +14,7 @@
 
 </div>
 
-![Review screen: a fictional bakery layout on a grey light table, with crop marks, numbered pins and a thin line linking comment 1 to its list item](docs/revisao.webp)
+![The client comments on the image and approves; next to it, the studio dashboard changes right away](docs/demonstracao.gif)
 
 > Studios, clients, layouts and texts in the images are fictional. The interface is in Brazilian Portuguese.
 
@@ -26,7 +26,11 @@ Layouts travel through WhatsApp and email, clients reply with scribbled screensh
 
 The client opens a link, with no account, clicks a point on the image and writes. Every upload becomes a version, with overlay or side-by-side comparison. On approval the version locks, and a PDF receipt records name, email, date, time, IP and file hash.
 
-The look comes from **"light table and print proof"**: neutral grey around the image, crop marks, red pencil for review, and green only at the moment of approval.
+![Review screen: a fictional bakery layout on a grey light table, with crop marks, numbered pins and a thin line linking comment 1 to its list item](docs/revisao.webp)
+
+![Studio dashboard with pieces by status and open comments by assignee](docs/painel.webp)
+
+![On a phone: client area, team screen and dashboard](docs/celular.webp)
 
 ![Approval receipt drawn as a proof sheet, with crop and registration marks](docs/comprovante.webp)
 
@@ -39,25 +43,56 @@ The look comes from **"light table and print proof"**: neutral grey around the i
 - **Stripe** subscriptions, in test mode.
 - Custom CSS with tokens as variables. Self-hosted fonts: Instrument Sans, Instrument Serif and Geist Mono.
 
-Decisions:
+### Architecture
+
+```mermaid
+flowchart LR
+  E[Team] --> W
+  C[Client, by link] --> W
+  W[Next.js<br/>pages and API] --> P[(PostgreSQL)]
+  W -->|jobs| Q[(Redis<br/>BullMQ)]
+  Q --> F[Worker]
+  F --> P
+  F --> S[(S3)]
+  W --> S
+  F -->|emails and webhooks| M[SMTP, Slack, Discord, n8n]
+  Q -.->|real time| W
+  B[Stripe] -->|webhooks| W
+```
+
+### Technical decisions
 
 - **The approval lock lives in the database.** PostgreSQL triggers reject changes to approved versions and to the decision record, even if the application has a bug.
 - **Three layers of isolation:** studio context in services, a Prisma client that injects `studio_id`, and composite keys that prevent cross-studio references.
+- **Server-Sent Events instead of WebSocket:** only the server speaks, and it works through any HTTP proxy. The signal just says "changed"; each screen fetches data with its own permission, so revoking a link takes effect immediately.
 - **SeaweedFS instead of MinIO** in development: open-source MinIO was archived and no longer gets fixes. The API is the same.
-- **Real time only signals that something changed.** Each screen fetches data again with its own permission, so revoking a link takes effect immediately.
+- **Stripe instead of Asaas:** it has a full test mode with no company registration. Pix and boleto are left for later.
+- **A copy per demo visitor:** each one gets their own fictional studio, deleted after 2 hours, instead of a public studio everyone edits.
 - **Link tokens** are looked up by hash and stored encrypted, so the studio can copy the link again.
 - **Outgoing webhooks** only reach public addresses, checked on the connection itself, against SSRF.
 - **Comments are plain text**, with a nonce-based CSP as a second barrier.
 
-Known limits: the client's identity is whatever they type on entry (the receipt says so, and it does not replace an ICP-Brasil signature); Asaas, Pix and boleto are not implemented; the legal texts are templates.
+### Design decisions
+
+- **Light table and print proof:** neutral grey around the image so it does not affect the layout's colors, crop marks in the corners, and the version as a stamp ("v3 · 18 dez").
+- **Color with a job:** red means review and green only means approval. Cyan, magenta and yellow appear only in registration marks.
+- **Instrument Sans** for the interface, **Instrument Serif** for marketing titles and the receipt, **Geist Mono** for versions, dates and dimensions.
+- **Pins keep their size while zooming**, and a thin line links the selected one to its list item.
+- **On phones, a long press drops the pin**, so panning and zooming stay free. The list starts collapsed.
+- Tokens live in `apps/web/src/styles/tokens.css`, with contrast checked by a test. Components and states are at `/referencia`.
+
+### Limitations
+
+- The client's identity is whatever they type on entry. The receipt says so, and it does not replace an ICP-Brasil signature.
+- Asaas, Pix and boleto are not implemented. The legal texts are templates and the prices are a proposal.
+- `npm audit` flags dependencies of the Prisma 7 migration tool; the fix requires Prisma 8.
 
 ## Result
 
-- **84 tests**: studio isolation, database locks, plan limits, links, billing, EXIF and GPS removal, PDF conversion and WCAG AA contrast of the tokens.
-- **Browser script** for the review screen at 1280 and 375 px: zoom, area, keyboard, pinch, long press, approval and comparison, with no WCAG A/AA violations in axe and no console errors.
-- **Full-flow script** against real PostgreSQL, Redis, S3 and email: sign-up, upload, client link, real-time comment, email digest, second version, approval and receipt.
+- **88 unit and integration tests**: comment positioning, versions, plan limits, studio isolation, database locks, links, billing, EXIF and GPS removal, PDF conversion, demo and WCAG AA contrast of the tokens.
+- **13 Playwright scripts** against real PostgreSQL, Redis, S3 and email: the flow from sign-up to receipt, the real-time demo, and the screens at 1280, 768 and 375 px, with no WCAG A/AA violations in axe and no console errors.
 - **Simultaneous requests** on PostgreSQL: version and comment numbering, single approval and plan limits.
-- Not tested yet: the Docker image and billing against a Stripe account.
+- Not tested yet: the Docker image, the deploy template and billing against a Stripe account.
 
 ## Running it
 
@@ -77,25 +112,42 @@ npm install
 npm run db:generate
 npm run infra             # PostgreSQL, Redis, S3 and email in Docker
 npm run db:migrate
-npm run db:seed           # optional: demo@aprova.local / demonstracao-1
+npm run db:seed           # demo data: dona@exemplo.test / demonstracao-1
 npm run worker            # in one terminal
 npm run dev               # in another
 ```
 
 On Windows without virtualization, `npm run infra:local` replaces `npm run infra`. First extract [Redis](https://github.com/redis-windows/redis-windows/releases), [SeaweedFS](https://github.com/seaweedfs/seaweedfs/releases) and [Mailpit](https://github.com/axllent/mailpit/releases) into `.data/bin`.
 
-With no database at all, `npm run dev` already serves `/`, `/demonstracao` and `/referencia`.
+With no database at all, `npm run dev` already serves `/`, `/demonstracao` and `/referencia`. The full demo, at `/experimentar`, needs the infrastructure and the worker.
 
 ```bash
 npm test                  # no Docker: PostgreSQL embedded in the process
 npm run lint && npm run typecheck
 npm run build && npm start
-npm run e2e:demo          # review screen, no database
+npm run e2e:tela          # review screen, no database
 npm run e2e               # full flow, with infrastructure and worker
 npm run e2e:concorrencia  # simultaneous requests, with infrastructure
 ```
 
 The SaaS owner's panel is at `/admin`: `npm run superadmin -- person@domain.com`.
+
+### Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `APP_URL` | Public address, used in links and cookies |
+| `APP_SECRET` | Encrypts link tokens and webhook secrets |
+| `DATABASE_URL`, `REDIS_URL` | PostgreSQL and Redis |
+| `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Storage; the public endpoint is the one browsers can reach |
+| `SMTP_URL`, `MAIL_FROM` | Outgoing email |
+| `DIGEST_WINDOW_SECONDS` | Window that groups comments into one email |
+| `PROXY_HOPS` | Trusted proxies in front of the app; sets the IP recorded on approval |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*` | Billing, in test mode; when empty, the plan screen says so |
+
+### Deploy
+
+`render.yaml` is a template for Render, with app, worker, PostgreSQL and Redis. It creates paid services and has not been run yet.
 
 ## Structure
 
@@ -106,8 +158,13 @@ packages/core/      pure rules: plans, roles, geometry, mentions
 packages/db/        schema, migrations and studio-scoped client
 packages/server/    services; src/worker is only loaded by the queue process
 tests/              integration
-scripts/e2e/        browser scripts
+e2e/                Playwright scripts
+scripts/            demo data, sample layouts and GIF
 ```
+
+## Next versions
+
+Live website review from screenshots, a Figma plugin, video, Pix and boleto.
 
 ## License
 
