@@ -54,7 +54,7 @@ export async function revokeLink(db: Db, ctx: Ctx, id: string) {
   if (!count) throw new NotFoundError('Link');
   // Telas abertas do cliente recarregam e param de mostrar o conteúdo.
   const row = await scoped.shareLink.findUniqueOrThrow({ where: { id }, include: { project: { include: { pieces: { select: { id: true } } } } } });
-  for (const p of row.project.pieces) await notifyPiece(p.id);
+  for (const p of row.project.pieces) await notifyPiece(p.id, ctx.studioId);
 }
 
 /** Link válido ou null. Inexistente, revogado e vencido são indistinguíveis para quem está de fora. */
@@ -84,6 +84,9 @@ export async function enterLink(db: Db, token: string, input: { name: unknown; e
       throw new UserError('Confira os campos destacados.', { password: 'Senha incorreta.' });
     }
   }
+  // Na demonstração, um endereço de verdade não é guardado nem recebe e-mail.
+  const demo = await db.studio.count({ where: { id: l.studioId, demoExpiresAt: { not: null } } });
+  if (demo) data.email = 'visitante@demonstracao.invalid';
   const session = generateToken();
   const r = await db.reviewer.create({ data: { studioId: l.studioId, linkId: l.id, name: data.name, email: data.email, sessionHash: sha256(session), lastSeenAt: new Date() } });
   await log(db, l, 'ENTRADA', meta, data.email);

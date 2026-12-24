@@ -8,6 +8,7 @@ import { enqueue, notifyPiece } from '../queue';
 import { RULES, enforce } from '../rate-limit';
 import { deleteKeys, putObject } from '../storage';
 import { optionalText, parse } from '../validation';
+import { assertUploadsAllowed } from './demo';
 import { linkUrl } from './links';
 import { emitWebhook } from './webhooks';
 
@@ -23,6 +24,7 @@ export async function reserveStorage(tx: Pick<Db, '$executeRaw' | 'studio'>, stu
 
 export async function createVersion(db: Db, ctx: Ctx, pieceId: string, input: { file: Buffer; fileName: string; note?: string; carryOpen: boolean }) {
   assertCan(ctx.role, 'work:write');
+  await assertUploadsAllowed(db, ctx.studioId);
   const note = parse(optionalText(500), input.note);
   if (input.file.length > MAX_ARTWORK_BYTES) throw new UserError('O arquivo passa de 50 MB.');
   if (!sniff(input.file)) throw new UserError('Formato não aceito. Envie PNG, JPG, WebP ou PDF.');
@@ -52,7 +54,7 @@ export async function createVersion(db: Db, ctx: Ctx, pieceId: string, input: { 
     await failVersion(db, version.id, 'O envio não foi concluído. Tente de novo.');
     throw e;
   }
-  await notifyPiece(pieceId);
+  await notifyPiece(pieceId, ctx.studioId);
   return version;
 }
 
@@ -67,7 +69,7 @@ export async function failVersion(db: Db, id: string, error: string) {
   });
   if (failed) {
     await deleteKeys([rawKey(failed)]).catch(() => {});
-    await notifyPiece(failed.pieceId);
+    await notifyPiece(failed.pieceId, failed.studioId);
   }
 }
 
@@ -95,6 +97,6 @@ export async function publishVersion(db: Db, ctx: Ctx, versionId: string): Promi
     }, { id: `nova-${v.id}-${r.id}` });
   }
   await emitWebhook(db, ctx.studioId, 'version.published', { text: `Versão ${v.number} de ${v.piece.name} enviada ao cliente.`, url: link(`/pecas/${v.pieceId}`), data: { pieceId: v.pieceId, piece: v.piece.name, version: v.number } });
-  await notifyPiece(v.pieceId);
+  await notifyPiece(v.pieceId, ctx.studioId);
   return { notified: reviewers.length };
 }

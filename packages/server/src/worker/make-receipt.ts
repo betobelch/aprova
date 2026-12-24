@@ -35,5 +35,5 @@ export async function makeReceipt(db: Db, decisionId: string): Promise<void> {
     await sendMail(email, { subject: `${piece.name}: versão ${v.number} aprovada`, title, lines: [`${piece.name}, ${piece.project.name}. O comprovante está em anexo.`], action: { label: 'Abrir a peça', url: link(`/pecas/${piece.id}`) } }, { id: `aprovada-${d.id}-${i}`, attachment });
   const share = await db.shareLink.findFirst({ where: { projectId: piece.projectId, revokedAt: null, reviewers: { some: { email: d.email } } } });
   await sendMail(d.email, { subject: `Comprovante: ${piece.name}, versão ${v.number}`, title: `Você aprovou a versão ${v.number} de ${piece.name}`, lines: [`Registro ${d.code}, em ${dateTime(d.createdAt)}. O comprovante está em anexo.`], ...(share ? { action: { label: 'Ver a versão aprovada', url: `${linkUrl(share)}/${piece.id}` } } : {}), foot: `Enviado em nome de ${studio.name}.` }, { id: `aprovada-${d.id}-cliente`, attachment });
-  await notifyPiece(piece.id);
+  await notifyPiece(piece.id, d.studioId);
 }

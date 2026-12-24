@@ -22,6 +22,8 @@ ${m.foot ? `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #D6D
 }
 
 export async function sendMail(to: string, mail: Mail, options: { id?: string; attachment?: { key: string; fileName: string } } = {}) {
+  // Domínio reservado das contas de demonstração: não existe caixa de entrada.
+  if (to.endsWith('.invalid')) return;
   await enqueue('email', { to, ...compose(mail), ...(options.attachment ? { attachment: options.attachment } : {}) }, options.id ? { id: options.id } : {});
 }
 

@@ -13,6 +13,8 @@ export const RULES = {
   linkPasswordTotal: { limit: 60, windowSeconds: 60 * 60 },
   linkEnterByIp: { limit: 20, windowSeconds: 60 * 60 },
   commentsByReviewer: { limit: 60, windowSeconds: 10 * 60 },
+  demoByIp: { limit: 10, windowSeconds: 60 * 60 },
+  demoTotal: { limit: 300, windowSeconds: 60 * 60 },
   uploadsByStudio: { limit: 120, windowSeconds: 60 * 60 },
 } satisfies Record<string, RateLimitRule>;
 

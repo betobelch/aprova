@@ -98,6 +98,7 @@ export async function applySubscription(db: Db, s: SubscriptionSnapshot, now = n
 /** Painel do dono do SaaS. Quem chama já conferiu isSuperAdmin. */
 export async function adminOverview(db: Db, now = new Date()) {
   const studios = await db.studio.findMany({
+    where: { demoExpiresAt: null },
     orderBy: { createdAt: 'desc' },
     include: { memberships: { where: { role: 'OWNER' }, include: { user: { select: { email: true } } } }, _count: { select: { memberships: true, clients: true } } },
   });

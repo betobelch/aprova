@@ -9,6 +9,7 @@ export type Jobs = {
   email: { to: string; subject: string; text: string; html: string; attachment?: { key: string; fileName: string } };
   webhook: { endpointId: string; event: string; payload: WebhookPayload };
   purge: { prefix: string };
+  'purge-demos': object;
 };
 export type WebhookPayload = { text: string; url: string; data: Record<string, unknown> };
 export type JobName = keyof Jobs;
@@ -48,11 +49,12 @@ export async function enqueue<N extends JobName>(name: N, data: Jobs[N], options
 }
 
 // ---- Tempo real ----
-export const channel = (pieceId: string) => `peca:${pieceId}`;
+export const pieceChannel = (id: string) => `peca:${id}`;
+export const studioChannel = (id: string) => `estudio:${id}`;
 
-/** Avisa quem está com a peça aberta. Só vai o sinal: cada tela busca os dados de novo, com a própria permissão. */
-export async function notifyPiece(pieceId: string): Promise<void> {
+/** Avisa quem está com a peça ou com o painel do estúdio aberto. Só vai o sinal: cada tela busca os dados de novo, com a própria permissão. */
+export async function notifyPiece(pieceId: string, studioId: string): Promise<void> {
   if (sink) return;
   g.__aprovaPub ??= new Redis(env.redisUrl, { maxRetriesPerRequest: 2 });
-  await g.__aprovaPub.publish(channel(pieceId), '1').catch((e) => console.error('[tempo real]', e));
+  await Promise.all([pieceChannel(pieceId), studioChannel(studioId)].map((ch) => g.__aprovaPub!.publish(ch, '1'))).catch((e) => console.error('[tempo real]', e));
 }

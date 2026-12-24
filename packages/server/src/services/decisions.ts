@@ -11,7 +11,7 @@ import type { Actor, ReviewerActor } from './links';
 import { emitWebhook } from './webhooks';
 
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
-const newCode = () => 'AP-' + Array.from({ length: 12 }, (_, i) => (i && i % 4 === 0 ? '-' : '') + ALPHABET[randomInt(ALPHABET.length)]).join('');
+export const newCode = () => 'AP-' + Array.from({ length: 12 }, (_, i) => (i && i % 4 === 0 ? '-' : '') + ALPHABET[randomInt(ALPHABET.length)]).join('');
 
 /** O cliente aprova ou pede ajustes. Aprovar trava a versão na mesma transação que grava o registro. */
 export async function decide(db: Db, actor: ReviewerActor, versionId: string, input: unknown) {
@@ -33,7 +33,7 @@ export async function decide(db: Db, actor: ReviewerActor, versionId: string, in
     if (!newer) await tx.piece.update({ where: { id: v.pieceId }, data: { status: data.type } });
     return d;
   });
-  await notifyPiece(v.pieceId);
+  await notifyPiece(v.pieceId, v.studioId);
   const text = data.type === 'APPROVED' ? `Versão ${v.number} de ${v.piece.name} aprovada por ${actor.name} em ${dateTime(decision.createdAt)}.` : `${actor.name} pediu ajustes na versão ${v.number} de ${v.piece.name}.`;
   await emitWebhook(db, v.studioId, data.type === 'APPROVED' ? 'version.approved' : 'version.changes_requested', { text, url: link(`/pecas/${v.pieceId}`), data: { pieceId: v.pieceId, piece: v.piece.name, version: v.number, by: actor.name, note: data.note, code: decision.code } });
   if (data.type === 'APPROVED') await enqueue('receipt', { decisionId: decision.id }, { id: `comprovante-${decision.id}` });

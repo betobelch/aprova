@@ -31,7 +31,7 @@ export async function processVersion(db: Db, id: string): Promise<void> {
     if (v.carryOpen) await carryComments(tx, v, pages.length);
   });
   await deleteKeys([rawKey(v)]).catch((e) => console.error('[arquivo bruto]', e));
-  await notifyPiece(v.pieceId);
+  await notifyPiece(v.pieceId, v.studioId);
 }
 
 type Tx = Pick<Db, 'comment' | 'version' | 'attachment' | 'reply'>;

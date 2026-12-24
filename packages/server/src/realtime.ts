@@ -1,6 +1,5 @@
 import { Redis } from 'ioredis';
 import { env } from './env';
-import { channel } from './queue';
 
 type Listener = () => void;
 type Hub = { redis: Redis; listeners: Map<string, Set<Listener>> };
@@ -18,9 +17,9 @@ function hub(): Hub {
   return g.__aprovaHub;
 }
 
-export async function subscribePiece(pieceId: string, fn: Listener): Promise<() => void> {
+/** Canal: ver pieceChannel e studioChannel em queue.ts. */
+export async function subscribe(ch: string, fn: Listener): Promise<() => void> {
   const { redis, listeners } = hub();
-  const ch = channel(pieceId);
   let set = listeners.get(ch);
   if (!set) listeners.set(ch, (set = new Set()));
   set.add(fn);

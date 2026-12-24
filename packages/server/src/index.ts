@@ -10,6 +10,7 @@ export { isPublicAddress, assertWebhookUrl } from './net-guard';
 export * from './services/auth';
 export * from './services/billing';
 export * from './services/decisions';
+export * from './services/demo';
 export * from './services/links';
 export * from './services/review';
 export * from './services/studio';

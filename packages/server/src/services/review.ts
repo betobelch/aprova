@@ -10,6 +10,7 @@ import { enqueue, notifyPiece } from '../queue';
 import { RULES, enforce } from '../rate-limit';
 import { putObject, signedUrl } from '../storage';
 import { anchorSchema, parse, text } from '../validation';
+import { assertUploadsAllowed } from './demo';
 import type { Actor } from './links';
 import { pieceDir, reserveStorage } from './versions';
 
@@ -88,8 +89,9 @@ export async function getReview(db: Db, actor: Actor, versionId: string) {
 }
 export type Review = Awaited<ReturnType<typeof getReview>>;
 
-async function prepareAttachment(upload: Upload | null | undefined) {
+async function prepareAttachment(db: Db, studioId: string, upload: Upload | null | undefined) {
   if (!upload) return null;
+  await assertUploadsAllowed(db, studioId);
   if (upload.file.length > MAX_ATTACHMENT_BYTES) throw new UserError('O anexo pode ter até 5 MB.');
   const kind = sniff(upload.file);
   if (!kind) throw new UserError('Anexo não aceito. Envie PNG, JPG, WebP ou PDF.');
@@ -124,7 +126,7 @@ export async function addComment(db: Db, actor: Actor, versionId: string, input:
   const anchor = parse(anchorSchema, input.anchor);
   const page = parse(z.number().int().min(0), input.page);
   const v = await visibleVersion(db, actor, versionId);
-  const file = await prepareAttachment(input.attachment);
+  const file = await prepareAttachment(db, actor.studioId, input.attachment);
   const comment = await guarded(db.$transaction(async (tx) => {
     // Trava a versão: numeração sem repetição e nenhum comentário durante uma aprovação.
     const [row] = await tx.$queryRaw<{ locked_at: Date | null; state: string }[]>`SELECT locked_at, state FROM versions WHERE id = ${v.id} FOR UPDATE`;
@@ -149,7 +151,7 @@ export async function addReply(db: Db, actor: Actor, commentId: string, input: {
   const { comment, version } = await visibleComment(db, actor, commentId);
   if (version.lockedAt) throw new UserError(LOCKED);
   if (comment.carriedAt) throw new UserError('Este comentário foi levado para uma versão mais nova. Responda lá.');
-  const file = await prepareAttachment(input.attachment);
+  const file = await prepareAttachment(db, actor.studioId, input.attachment);
   await guarded(db.$transaction(async (tx) => {
     const r = await tx.reply.create({ data: { studioId: version.studioId, commentId, body, ...author(actor) } });
     if (file) await storeAttachment(tx, file, { studioId: version.studioId, pieceId: version.pieceId, commentId, replyId: r.id });
@@ -183,11 +185,11 @@ export async function updateComment(db: Db, actor: Actor, commentId: string, inp
     where: { id: commentId },
     data: { ...(data.status ? { status: data.status, discardReason: reason } : {}), ...(data.assigneeId !== undefined ? { assigneeId: data.assigneeId } : {}) },
   }));
-  await notifyPiece(version.pieceId);
+  await notifyPiece(version.pieceId, version.studioId);
 }
 
 async function afterWriting(db: Db, actor: Actor, v: { studioId: string; pieceId: string; number: number; piece: { name: string } }, number: number, body: string) {
-  await notifyPiece(v.pieceId);
+  await notifyPiece(v.pieceId, v.studioId);
   if (actor.kind === 'member') {
     const people = await team(db, v.studioId);
     for (const id of mentionedIds(body, people)) {
