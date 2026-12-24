@@ -7,7 +7,7 @@ import { getDb } from '@aprova/db';
 import * as s from '@aprova/server';
 import { processVersion } from '@aprova/server/worker';
 
-config({ path: path.resolve(import.meta.dirname, '../../.env'), quiet: true });
+config({ path: path.resolve(import.meta.dirname, '../.env'), quiet: true });
 if (process.env.NODE_ENV === 'production') throw new Error('Só para desenvolvimento.');
 const db = getDb();
 const SENHA = 'senha-de-teste-1';
@@ -25,7 +25,7 @@ try {
   const ctx = (await s.resolveContext(db, user.id, studio.id))!;
   const projeto = await s.createProject(db, ctx, { name: 'Projeto', clientName: 'Cliente' });
   const peca = await s.createPiece(db, ctx, projeto.id, { name: 'Peça' });
-  const file = fs.readFileSync(path.resolve(import.meta.dirname, '../../apps/web/public/amostras/post-v1.webp'));
+  const file = fs.readFileSync(path.resolve(import.meta.dirname, '../apps/web/public/amostras/post-v1.webp'));
 
   const envios = await juntos(4, () => s.createVersion(db, ctx, peca.id, { file, fileName: 'a.webp', carryOpen: true }));
   const numeros = (await db.version.findMany({ where: { pieceId: peca.id }, orderBy: { number: 'asc' } })).map((v) => v.number);

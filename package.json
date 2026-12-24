@@ -21,14 +21,16 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
-    "e2e": "node scripts/e2e/fluxo.mjs",
-    "e2e:demo": "node scripts/e2e/demonstracao.mjs",
+    "e2e": "playwright test",
     "infra:local": "node scripts/infra-local.mjs",
     "superadmin": "tsx scripts/superadmin.ts",
-    "e2e:concorrencia": "tsx scripts/e2e/concorrencia.ts"
+    "e2e:concorrencia": "tsx scripts/concorrencia.ts",
+    "e2e:tela": "playwright test revisao",
+    "gif": "tsx scripts/gif.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.4.3",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "axe-core": "^4.14.1",
@@ -44,7 +46,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@aprova/server": "*",
-    "@aprova/db": "*"
+    "@aprova/db": "*",
+    "@aprova/server": "*"
   }
 }
