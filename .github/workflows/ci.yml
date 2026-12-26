@@ -1,0 +1,54 @@
+name: CI
+on: [push, pull_request]
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { DATABASE_URL: "postgresql://x:x@localhost/x" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { DIGEST_WINDOW_SECONDS: "15" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: sed "s/troque-por-32-bytes-em-hexadecimal/$(openssl rand -hex 32)/" .env.example > .env
+      - run: npm run infra
+      - run: npm run db:generate && npm run db:migrate
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run worker > fila.log 2>&1 &
+          timeout 60 sh -c 'until grep -q "Fila pronta" fila.log; do sleep 1; done'
+      - run: npm run e2e:concorrencia
+      - run: npm run e2e
+      - if: failure()
+        run: cat fila.log
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright, path: .data/playwright, include-hidden-files: true }
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "APP_SECRET=$(openssl rand -hex 32)" > .env
+      - run: docker compose up -d --build
+      - run: timeout 90 sh -c 'until curl -sf http://localhost:3300/api/saude; do sleep 2; done'
+      - if: failure()
+        run: docker compose logs
