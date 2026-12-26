@@ -8,6 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white)
+[![CI](https://github.com/betobelch/aprova/actions/workflows/ci.yml/badge.svg)](https://github.com/betobelch/aprova/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 [🇧🇷 Português](README.md) · 🇺🇸 English
@@ -92,7 +93,8 @@ flowchart LR
 - **88 unit and integration tests**: comment positioning, versions, plan limits, studio isolation, database locks, links, billing, EXIF and GPS removal, PDF conversion, demo and WCAG AA contrast of the tokens.
 - **13 Playwright scripts** against real PostgreSQL, Redis, S3 and email: the flow from sign-up to receipt, the real-time demo, and the screens at 1280, 768 and 375 px, with no WCAG A/AA violations in axe and no console errors.
 - **Simultaneous requests** on PostgreSQL: version and comment numbering, single approval and plan limits.
-- Not tested yet: the Docker image, the deploy template and billing against a Stripe account.
+- **On every push, GitHub repeats all of this**, builds the Docker image, starts the system with Compose and checks that it responds.
+- Not tested yet: the deploy template and billing against a Stripe account.
 
 ## Running it
 

@@ -8,6 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white)
+[![CI](https://github.com/betobelch/aprova/actions/workflows/ci.yml/badge.svg)](https://github.com/betobelch/aprova/actions/workflows/ci.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](LICENSE)
 
 🇧🇷 Português · [🇺🇸 English](README.en.md)
@@ -92,7 +93,8 @@ flowchart LR
 - **88 testes** unitários e de integração: posição dos comentários, versões, limites de plano, isolamento entre estúdios, travas do banco, links, cobrança, remoção de EXIF e GPS, conversão de PDF, demonstração e contraste WCAG AA dos tokens.
 - **13 roteiros no Playwright** com PostgreSQL, Redis, S3 e e-mail reais: o fluxo do cadastro ao comprovante, a demonstração em tempo real e as telas em 1280, 768 e 375 px, sem violações WCAG A/AA no axe e sem erros no console.
 - **Pedidos simultâneos** no PostgreSQL: numeração de versões e comentários, aprovação única e limite do plano.
-- Ainda não testados: a imagem Docker, o modelo de deploy e a cobrança com uma conta do Stripe.
+- **A cada push, o GitHub repete tudo isso**, monta a imagem Docker, sobe o sistema com o Compose e confere se ele responde.
+- Ainda não testados: o modelo de deploy e a cobrança com uma conta do Stripe.
 
 ## Como rodar
 
